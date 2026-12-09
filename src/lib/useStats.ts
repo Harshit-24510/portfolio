@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CODING_PROFILES, type CodingPlatform } from '../data/profile'
 import verifiedSnapshot from '../../server/solved-snapshot.json'
 
@@ -105,18 +105,21 @@ function readSaved(): LiveStats | null {
 export function useStats() {
   const [data, setData] = useState<LiveStats | null>(readSaved)
   const [loading, setLoading] = useState(true)
+  const requestRefresh = useRef<(() => void) | null>(null)
   useEffect(() => {
     let active = true,
       busy = false,
       lastAttempt = 0
     const ctrl = new AbortController()
-    const refresh = async () => {
+    const refresh = async (manual = false) => {
       if (busy || document.hidden) return
       busy = true
-      lastAttempt = Date.now()
       setLoading(true)
       try {
-        const r = await fetch('/api/stats', { signal: ctrl.signal, cache: 'no-store' })
+        const r = await fetch(manual ? '/api/stats?refresh=1' : '/api/stats', {
+          signal: ctrl.signal,
+          cache: 'no-store',
+        })
         if (!r.ok) throw new Error('Stats service unavailable')
         const incoming: LiveStats = await r.json()
         if (active) setData((prior) => reconcile(incoming, prior))
@@ -124,22 +127,26 @@ export function useStats() {
         if (active) setData((prior) => (prior ? { ...prior, ...reconcile({}, prior) } : null))
       } finally {
         busy = false
+        lastAttempt = Date.now()
         if (active) setLoading(false)
       }
     }
     const onVisible = () => {
       if (!document.hidden && Date.now() - lastAttempt >= INTERVAL) void refresh()
     }
+    const onOnline = () => { void refresh() }
+    requestRefresh.current = () => { void refresh(true) }
     void refresh()
     const timer = window.setInterval(onVisible, 15_000)
     document.addEventListener('visibilitychange', onVisible)
-    window.addEventListener('online', refresh)
+    window.addEventListener('online', onOnline)
     return () => {
       active = false
+      requestRefresh.current = null
       ctrl.abort()
       clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
-      window.removeEventListener('online', refresh)
+      window.removeEventListener('online', onOnline)
     }
   }, [])
   useEffect(() => {
@@ -150,5 +157,5 @@ export function useStats() {
       /* storage is optional */
     }
   }, [data])
-  return { data, loading }
+  return { data, loading, refresh: () => requestRefresh.current?.() }
 }

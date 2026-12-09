@@ -1,0 +1,11 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/stats.js": {
+      "includeFiles": "server/solved-snapshot.json",
+      "maxDuration": 30
+    }
+  }
+}

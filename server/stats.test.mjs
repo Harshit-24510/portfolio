@@ -97,6 +97,23 @@ test('stats: concurrent refresh is single flight; five-minute cache includes fai
   assert.equal(recovered.leetcode.totalSolved, 3)
 })
 
+test('stats: manual refresh can skip the default cache but is limited to once per minute', async () => {
+  let time = 0, calls = 0
+  const get = createStatsGetter({
+    now: () => time,
+    sources: { leetcode: () => ({ totalSolved: ++calls }) },
+  })
+  assert.equal((await get()).leetcode.totalSolved, 1)
+  time = 59_999
+  assert.equal((await get({ refresh: true })).cached, true)
+  time = 60_000
+  const [manual, automatic] = await Promise.all([get({ refresh: true }), get()])
+  assert.equal(manual.leetcode.totalSolved, 2)
+  assert.deepEqual(manual, automatic)
+  assert.equal((await get({ refresh: true })).cached, true)
+  assert.equal(calls, 2)
+})
+
 test('stats: deadline aborts provider, preserves dated seed; unknown count is null', async () => {
   const seed = { totalSolved: 1, stale: true, updatedAt: '2025-01-02T03:04:05.000Z' }
   let seenSignal

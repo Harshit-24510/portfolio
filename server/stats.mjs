@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { providers } from './providers.mjs'
 
 const TTL = 5 * 60_000
+const MANUAL_REFRESH_INTERVAL = 60_000
 const seed = JSON.parse(readFileSync(new URL('./solved-snapshot.json', import.meta.url), 'utf8'))
 
 async function withDeadline(load, ms) {
@@ -24,7 +25,7 @@ async function withDeadline(load, ms) {
 
 export function createStatsGetter({ sources = providers, snapshot = {}, now = Date.now, timeoutMs = 15_000 } = {}) {
   const lastGood = new Map(Object.entries(snapshot))
-  let cached, expiresAt, pending
+  let cached, lastAttemptAt, pending
 
   async function refresh() {
     const rows = await Promise.all(Object.entries(sources).map(async ([id, load]) => {
@@ -45,13 +46,17 @@ export function createStatsGetter({ sources = providers, snapshot = {}, now = Da
     const at = now()
     cached = { ...Object.fromEntries(rows), fetchedAt: new Date(at).toISOString(), cached: false }
     // Cache failed attempts too, without advancing their last-success timestamps.
-    expiresAt = at + TTL
+    lastAttemptAt = at
     return cached
   }
 
-  return function getStats() {
-    if (cached && now() < expiresAt) return Promise.resolve({ ...cached, cached: true })
-    if (!pending) pending = refresh().finally(() => { pending = undefined })
+  return function getStats({ refresh: bypassCache = false } = {}) {
+    if (pending) return pending
+    const maxAge = bypassCache ? MANUAL_REFRESH_INTERVAL : TTL
+    if (cached && now() - lastAttemptAt < maxAge) {
+      return Promise.resolve({ ...cached, cached: true })
+    }
+    pending = refresh().finally(() => { pending = undefined })
     return pending
   }
 }

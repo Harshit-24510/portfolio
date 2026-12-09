@@ -12,8 +12,7 @@ import {
   Send,
   X,
 } from 'lucide-react'
-import { PERSON } from '../data/profile'
-import { CodeChefGlyph } from './Hero'
+import { CODING_PROFILES, PERSON } from '../data/profile'
 import { Reveal, SectionHeading } from './Reveal'
 
 export function Contact() {
@@ -138,20 +137,24 @@ export function Contact() {
                     <div className="text-sm text-zinc-200">Harshit-24510</div>
                   </div>
                 </a>
-                <a
-                  href={PERSON.codechef}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 transition hover:border-orange-400/40"
-                >
-                  <CodeChefGlyph className="h-4 w-4 text-amber-400" />
-                  <div>
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-                      codechef
+              </div>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {CODING_PROFILES.map(({ id, name, handle, url }) => (
+                  <a
+                    key={id}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 transition hover:border-orange-400/40"
+                  >
+                    <img src={`/platforms/${id}.svg`} alt="" width="18" height="18" className="shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">{name}</div>
+                      <div className="break-all text-sm text-zinc-200">@{handle}</div>
                     </div>
-                    <div className="text-sm text-zinc-200">kingsman_63 · 3★</div>
-                  </div>
-                </a>
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-orange-300" />
+                  </a>
+                ))}
               </div>
             </div>
           </Reveal>

@@ -14,7 +14,7 @@ import { useStats } from './lib/useStats'
 
 export default function App() {
   const [palette, setPalette] = useState(false)
-  const { data, loading } = useStats()
+  const { data, loading, refresh } = useStats()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -34,7 +34,7 @@ export default function App() {
         <Experience />
         <Projects stats={data} />
         <Skills />
-        <Profiles stats={data} loading={loading} />
+        <Profiles stats={data} loading={loading} onRefresh={refresh} />
         <Terminal stats={data} />
         <Contact />
       </main>

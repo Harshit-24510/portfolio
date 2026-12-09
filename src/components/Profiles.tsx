@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock3, Code2, Github, Linkedin } from 'lucide-react'
+import { ArrowUpRight, Clock3, Code2, Github, Linkedin, RefreshCw } from 'lucide-react'
 import { CODING_PROFILES, PERSON } from '../data/profile'
 import { hasSolved, solveSummary, type LiveStats } from '../lib/useStats'
 import { SectionHeading } from './Reveal'
@@ -20,7 +20,11 @@ function UpdateTime({ stamp }: { stamp: string | null }) {
     : <span>Not available</span>
 }
 
-export function Profiles({ stats, loading }: { stats: LiveStats | null; loading: boolean }) {
+export function Profiles({ stats, loading, onRefresh }: {
+  stats: LiveStats | null
+  loading: boolean
+  onRefresh: () => void
+}) {
   const summary = solveSummary(stats)
   const status = !summary.count
     ? loading ? 'Loading counts' : 'Counts unavailable'
@@ -65,13 +69,25 @@ export function Profiles({ stats, loading }: { stats: LiveStats | null; loading:
                 </p>
               </div>
 
-              <div className="border-t border-white/15 pt-4">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
-                  <Clock3 className="h-3.5 w-3.5" aria-hidden="true" /> Last updated
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4">
+                <div>
+                  <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
+                    <Clock3 className="h-3.5 w-3.5" aria-hidden="true" /> Last updated
+                  </div>
+                  <div className="mt-1.5 text-sm text-zinc-200" title="Oldest known update among the included counts">
+                    <UpdateTime stamp={summary.updatedAt} />
+                  </div>
                 </div>
-                <div className="mt-1.5 text-sm text-zinc-200" title="Oldest known update among the included counts">
-                  <UpdateTime stamp={summary.updatedAt} />
-                </div>
+                <button
+                  type="button"
+                  onClick={onRefresh}
+                  disabled={loading}
+                  title="The server reuses results checked in the last minute"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-sm text-zinc-100 hover:border-orange-400/60 focus-visible:outline-2 focus-visible:outline-orange-400 disabled:opacity-60"
+                >
+                  <RefreshCw aria-hidden="true" className={`h-3.5 w-3.5 text-orange-300 ${loading ? 'motion-safe:animate-spin' : ''}`} />
+                  {loading ? 'Checking counts…' : 'Refresh counts'}
+                </button>
               </div>
             </div>
 

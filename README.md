@@ -14,6 +14,10 @@ Use a **Node web service**, not a static site: the same server serves the built 
 
 Prefer manual setup? Choose **New → Web Service**, runtime **Node**, branch `main`, build command `npm ci --include=dev && npm run build`, start command `npm start`, health check `/api/health`, environment `HOST=0.0.0.0` and `NODE_VERSION=22`. Render supplies `PORT`. A free service can sleep when idle; the first visit may take longer.
 
+## Deploy on Vercel
+
+Import [Harshit-24510/portfolio](https://github.com/Harshit-24510/portfolio) in [Vercel](https://vercel.com/new) and click **Deploy**. The included `vercel.json` builds the Vite site and `api/stats.js` serves live stats. No API keys are needed. Render is still an option if you prefer a Node web service.
+
 ## Run locally
 
 Use Node.js 22+.
@@ -34,6 +38,6 @@ Open the address printed by Vite. Development serves the stats API too; you do n
 
 The board adds the solved counts reported on those four platforms. Repeated accepted submissions to the same Codeforces problem count once. This is a sum of per-platform counts, not a cross-platform deduplication of identical questions. Ratings, GitHub repos and submissions are **not** included in the sum.
 
-The board refreshes automatically while open. If a source is slow, rate-limited or has changed its page, a last verified count is marked **cached**; a never-verified source displays **unavailable**, not zero. A `+` on a subtotal means fewer than four profiles are represented. The direct profile links always work independently of the stats service.
+The board refreshes automatically about every five minutes while visible. Use **Refresh counts** to check sooner (results checked in the last minute are reused). If a source is slow, rate-limited or has changed its page, a last verified count is marked **cached**; a never-verified source displays **unavailable**, not zero. A `+` on a subtotal means fewer than four profiles are represented. The direct profile links always work independently of the stats service.
 
 To update portfolio content, edit `src/data/profile.ts`. For the live data sources, see `server/stats.mjs`. Commit changes to `main` to redeploy with Render auto-deploy enabled.

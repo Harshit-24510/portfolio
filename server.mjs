@@ -53,7 +53,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/stats') {
-      const data = await getStats()
+      const data = await getStats({ refresh: url.searchParams.get('refresh') === '1' })
       res.writeHead(200, {
         'content-type': 'application/json',
         'cache-control': 'no-store',

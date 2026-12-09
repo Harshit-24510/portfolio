@@ -10,11 +10,12 @@ export default defineConfig({
     {
       name: 'portfolio-stats-dev',
       configureServer(server) {
-        server.middlewares.use('/api/stats', async (_req, res, next) => {
+        server.middlewares.use('/api/stats', async (req, res, next) => {
           try {
             res.setHeader('Content-Type', 'application/json')
             res.setHeader('Cache-Control', 'no-store')
-            res.end(JSON.stringify(await getStats()))
+            const refresh = new URL(req.url || '/', 'http://localhost').searchParams.get('refresh') === '1'
+            res.end(JSON.stringify(await getStats({ refresh })))
           } catch (err) {
             next(err)
           }
