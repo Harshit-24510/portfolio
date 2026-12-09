@@ -1,11 +1,23 @@
-import { getStats } from '../server/stats.mjs'
+import { getStats } from '../lib/fetchStats.mjs'
 
+/**
+ * Vercel Serverless Function -> GET /api/stats
+ * Automatically deployed when you import this repo on Vercel.
+ */
 export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET')
-    return res.status(405).end()
+  try {
+    const force =
+      req?.query?.refresh === '1' ||
+      (typeof req?.url === 'string' && req.url.includes('refresh=1'))
+    const data = await getStats({ force })
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.setHeader(
+      'Cache-Control',
+      force ? 'no-store' : 'public, s-maxage=180, stale-while-revalidate=300',
+    )
+    res.status(200).end(JSON.stringify(data))
+  } catch (err) {
+    res.status(500).end(JSON.stringify({ error: String(err?.message || err) }))
   }
-  res.setHeader('Cache-Control', 'no-store')
-  const refresh = new URL(req.url, 'http://localhost').searchParams.get('refresh') === '1'
-  return res.status(200).json(await getStats({ refresh }))
 }

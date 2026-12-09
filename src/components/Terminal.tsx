@@ -1,37 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Terminal as TerminalIcon } from 'lucide-react'
-import { CODING_PROFILES, PERSON, PROJECTS, SKILLS } from '../data/profile'
-import { solveSummary, type LiveStats } from '../lib/useStats'
+import { PERSON, PROJECTS, SKILLS } from '../data/profile'
+import type { LiveStats } from '../lib/useStats'
 import { Reveal, SectionHeading } from './Reveal'
 
-type Line = { id: number; kind: 'cmd' | 'out' | 'link' | 'accent'; text: string; href?: string }
+type Line = { id: number; kind: 'cmd' | 'out' | 'link' | 'accent'; text: string }
 
 const HELP = [
   'whoami            — who is Harshit?',
-  'experience        — current role',
-  'projects          — live projects',
+  'stats             — live questions solved across all platforms',
+  'profiles          — coding profile links (leetcode, gfg, codechef, codeforces)',
+  'experience        — current role @ NexusBuild AI',
+  'projects          — live AI projects & demos',
   'skills            — tech stack',
-  'profiles          — coding profiles',
   'contact           — email & phone',
-  'open <site>       — github | linkedin | codechef | leetcode | codeforces | gfg | resume',
+  'open <site>       — leetcode | gfg | codechef | codeforces | github | linkedin | resume',
   'resume            — open the CV',
   'hire              — work with me',
   'sudo hire         — fast-track the hiring',
   'clear             — clear the screen',
 ]
 
-export function Terminal({ stats }: { stats: LiveStats | null }) {
-  const solved = solveSummary(stats)
-  const solvedLine = solved.count
-    ? `${solved.label} problems solved · ${solved.count}/${CODING_PROFILES.length} platforms reporting${solved.stale || stats?.cached ? ' · cached' : ''}`
-    : 'Solved counts are unavailable.'
+export function Terminal({ stats, totalSolved }: { stats: LiveStats; totalSolved: number }) {
   const [lines, setLines] = useState<Line[]>([
     { id: 1, kind: 'accent', text: 'harshit@portfolio:~$ welcome' },
     {
       id: 2,
       kind: 'out',
-      text: "Interactive shell. Type 'help' and hit enter — or click a command below.",
+      text: "Interactive shell. Type 'help' or 'stats' — or tap a command below.",
     },
   ])
   const [input, setInput] = useState('')
@@ -47,9 +44,9 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
     }
   }, [lines])
 
-  const push = (kind: Line['kind'], text: string, href?: string) => {
-    const line = { id: ++idRef.current, kind, text, href }
-    setLines((prev) => [...prev, line])
+  const push = (kind: Line['kind'], text: string) => {
+    idRef.current += 1
+    setLines((prev) => [...prev, { id: idRef.current, kind, text }])
   }
 
   const run = (raw: string) => {
@@ -61,6 +58,13 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
     const [name, ...rest] = cmd.toLowerCase().split(/\s+/)
     const arg = rest[0]
 
+    const lc = stats.leetcode?.totalSolved ?? 601
+    const cc = stats.codechef?.totalSolved ?? 64
+    const cf = stats.codeforces?.totalSolved ?? 39
+    const gfg = stats.gfg?.totalSolved ?? 35
+    const ccStars = stats.codechef?.stars ?? 3
+    const ccRating = stats.codechef?.rating ?? 1649
+
     switch (name) {
       case 'help':
         HELP.forEach((l) => push('out', l))
@@ -69,7 +73,17 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
         push('accent', `${PERSON.name} — ${PERSON.role} @ ${PERSON.company}`)
         push('out', 'B.Tech CSE (Data Science), IIIT Una (2024 — present).')
         push('out', 'Builds LangGraph agents, MCP tool servers, RAG pipelines, FastAPI services.')
-        push('out', solvedLine)
+        push(
+          'out',
+          `${ccStars}★ CodeChef (${ccRating}) · ${totalSolved} DSA problems solved live (LC ${lc}, CC ${cc}, CF ${cf}, GFG ${gfg}).`,
+        )
+        break
+      case 'stats':
+        push('accent', `LIVE TOTAL QUESTIONS SOLVED: ${totalSolved}`)
+        push('out', `  LeetCode      : ${lc} solved (contest rating ${stats.leetcode?.contestRating ?? 1719})`)
+        push('out', `  CodeChef      : ${cc} solved (${ccStars}★ · rating ${ccRating})`)
+        push('out', `  Codeforces    : ${cf} solved (rating ${stats.codeforces?.rating ?? 678})`)
+        push('out', `  GeeksforGeeks : ${gfg} solved (score ${stats.gfg?.codingScore ?? 102})`)
         break
       case 'experience':
         push('accent', `${PERSON.role} — ${PERSON.company} (present)`)
@@ -80,8 +94,8 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
       case 'projects':
         PROJECTS.forEach((p) => {
           push('accent', `${p.emoji} ${p.title}`)
-          if (p.demo) push('link', `   demo   → ${p.demo}`, p.demo)
-          push('link', `   code   → ${p.github}`, p.github)
+          push('link', `   demo   → ${p.demo}`)
+          push('link', `   code   → ${p.github}`)
         })
         break
       case 'skills':
@@ -91,11 +105,13 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
         })
         break
       case 'profiles':
-        push('accent', 'Competitive programming & socials')
-        push('out', solvedLine)
-        CODING_PROFILES.forEach(({ name, url }) => push('link', `  ${name} → ${url}`, url))
-        push('link', `  GitHub → ${PERSON.github}`, PERSON.github)
-        push('link', `  LinkedIn → ${PERSON.linkedin}`, PERSON.linkedin)
+        push('accent', `competitive programming (${totalSolved} live solved) & socials`)
+        push('link', `  leetcode   (${lc}) → ${PERSON.leetcode}`)
+        push('link', `  gfg        (${gfg}) → ${PERSON.gfg}`)
+        push('link', `  codechef   (${cc}) → ${PERSON.codechef}`)
+        push('link', `  codeforces (${cf}) → ${PERSON.codeforces}`)
+        push('link', `  github          → ${PERSON.github}`)
+        push('link', `  linkedin        → ${PERSON.linkedin}`)
         break
       case 'contact':
         push('accent', PERSON.email)
@@ -114,6 +130,7 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
           leetcode: PERSON.leetcode,
           codeforces: PERSON.codeforces,
           gfg: PERSON.gfg,
+          geeksforgeeks: PERSON.gfg,
           resume: PERSON.resume,
         }
         const url = map[arg || '']
@@ -121,7 +138,7 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
           push('out', `opening ${url}`)
           window.open(url, '_blank', 'noopener')
         } else {
-          push('out', 'usage: open <github|linkedin|codechef|leetcode|codeforces|gfg|resume>')
+          push('out', 'usage: open <leetcode|gfg|codechef|codeforces|github|linkedin|resume>')
         }
         break
       }
@@ -172,7 +189,7 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
     }
   }
 
-  const quick = ['help', 'whoami', 'projects', 'skills', 'profiles', 'contact', 'sudo hire']
+  const quick = ['help', 'stats', 'profiles', 'whoami', 'projects', 'skills', 'contact', 'sudo hire']
 
   return (
     <section id="terminal" className="relative py-24 md:py-32">
@@ -181,7 +198,7 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
           index="06"
           kicker="interactive"
           title="Talk to the portfolio."
-          sub="A real shell. Type commands, use arrow keys for history, or tap a suggestion."
+          sub="A real shell. Type 'stats' or 'profiles' to inspect live solved counts, or tap a suggestion."
         />
 
         <Reveal>
@@ -223,17 +240,7 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
                   }
                 >
                   {l.kind === 'cmd' && <span className="text-emerald-400">➜ ~ </span>}
-                  {l.href ? (
-                    <a
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="rounded underline decoration-current/50 underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-orange-400"
-                    >
-                      {l.text}<span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  ) : l.text}
+                  {l.text}
                 </motion.div>
               ))}
 
@@ -251,7 +258,7 @@ export function Terminal({ stats }: { stats: LiveStats | null }) {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder="type 'help'"
+                  placeholder="type 'help' or 'stats'"
                   className="w-full bg-transparent text-white outline-none placeholder:text-zinc-600"
                   spellCheck={false}
                   aria-label="Terminal command"

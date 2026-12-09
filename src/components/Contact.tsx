@@ -12,10 +12,17 @@ import {
   Send,
   X,
 } from 'lucide-react'
-import { CODING_PROFILES, PERSON } from '../data/profile'
+import { PERSON } from '../data/profile'
+import type { LiveStats } from '../lib/useStats'
+import {
+  CodeChefGlyph,
+  CodeforcesGlyph,
+  GFGGlyph,
+  LeetCodeGlyph,
+} from './PlatformIcons'
 import { Reveal, SectionHeading } from './Reveal'
 
-export function Contact() {
+export function Contact({ stats, totalSolved }: { stats: LiveStats; totalSolved: number }) {
   const [copied, setCopied] = useState(false)
   const [showResume, setShowResume] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', message: '' })
@@ -42,6 +49,52 @@ export function Contact() {
     setTimeout(() => setSent(false), 4000)
   }
 
+  const lcSolved = stats.leetcode?.totalSolved ?? 601
+  const gfgSolved = stats.gfg?.totalSolved ?? 35
+  const ccSolved = stats.codechef?.totalSolved ?? 64
+  const ccStars = stats.codechef?.stars ?? 3
+  const ccRating = stats.codechef?.rating ?? 1649
+  const cfSolved = stats.codeforces?.totalSolved ?? 39
+
+  const profileTiles = [
+    {
+      k: 'leetcode',
+      v: `${PERSON.handles.leetcode} · ${lcSolved} solved`,
+      href: PERSON.leetcode,
+      icon: <LeetCodeGlyph className="h-4 w-4 text-orange-400" />,
+    },
+    {
+      k: 'geeksforgeeks',
+      v: `${PERSON.handles.gfg} · ${gfgSolved} solved`,
+      href: PERSON.gfg,
+      icon: <GFGGlyph className="h-4 w-4 text-emerald-400" />,
+    },
+    {
+      k: 'codechef',
+      v: `${PERSON.handles.codechef} · ${ccStars}★ (${ccRating}) · ${ccSolved} solved`,
+      href: PERSON.codechef,
+      icon: <CodeChefGlyph className="h-4 w-4 text-amber-400" />,
+    },
+    {
+      k: 'codeforces',
+      v: `${PERSON.handles.codeforces} · ${cfSolved} solved`,
+      href: PERSON.codeforces,
+      icon: <CodeforcesGlyph className="h-4 w-4 text-rose-400" />,
+    },
+    {
+      k: 'github',
+      v: `${PERSON.handles.github} · ${stats.github?.publicRepos ?? 12} repos`,
+      href: PERSON.github,
+      icon: <Github className="h-4 w-4 text-violet-400" />,
+    },
+    {
+      k: 'linkedin',
+      v: PERSON.handles.linkedin,
+      href: PERSON.linkedin,
+      icon: <Linkedin className="h-4 w-4 text-sky-400" />,
+    },
+  ]
+
   return (
     <section id="contact" className="relative py-24 md:py-32">
       <div className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto h-96 max-w-4xl rounded-full bg-gradient-to-r from-orange-500/10 via-pink-500/10 to-cyan-500/10 blur-[120px]" />
@@ -50,15 +103,25 @@ export function Contact() {
           index="07"
           kicker="contact"
           title="Let’s build something."
-          sub="Hiring for AI/ML, internships, collaborations or just want to say hi — the inbox is open."
+          sub="Hiring for AI/ML, internships, collaborations or just want to say hi — the inbox and all my coding profiles are right below."
         />
 
         <div className="grid gap-6 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <div className="holo-border glass h-full rounded-3xl p-7 sm:p-10">
-              <div className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-400">
-                direct line
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono text-xs uppercase tracking-[0.24em] text-zinc-400">
+                  direct line
+                </div>
+                <a
+                  href="#coding"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] text-emerald-200"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  {totalSolved} live questions solved
+                </a>
               </div>
+
               <div className="mt-4 break-all font-display text-2xl font-bold text-white sm:text-4xl">
                 <span className="text-gradient">{PERSON.email}</span>
               </div>
@@ -94,65 +157,34 @@ export function Contact() {
                   <FileText className="h-4 w-4 text-cyan-400" />
                   View resume
                 </button>
+                <a
+                  href={`tel:${PERSON.phone.replace(/[^+\d]/g, '')}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-white transition hover:border-orange-400/60"
+                >
+                  <Phone className="h-4 w-4 text-orange-400" />
+                  {PERSON.phone}
+                </a>
               </div>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <a
-                  href={`tel:${PERSON.phone.replace(/[^+\d]/g, '')}`}
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 transition hover:border-orange-400/40"
-                >
-                  <Phone className="h-4 w-4 text-orange-400" />
-                  <div>
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-                      phone
-                    </div>
-                    <div className="text-sm text-zinc-200">{PERSON.phone}</div>
-                  </div>
-                </a>
-                <a
-                  href={PERSON.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 transition hover:border-orange-400/40"
-                >
-                  <Linkedin className="h-4 w-4 text-sky-400" />
-                  <div>
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-                      linkedin
-                    </div>
-                    <div className="text-sm text-zinc-200">in/harshit-pareta</div>
-                  </div>
-                </a>
-                <a
-                  href={PERSON.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 transition hover:border-orange-400/40"
-                >
-                  <Github className="h-4 w-4 text-violet-400" />
-                  <div>
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-                      github
-                    </div>
-                    <div className="text-sm text-zinc-200">Harshit-24510</div>
-                  </div>
-                </a>
-              </div>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {CODING_PROFILES.map(({ id, name, handle, url }) => (
+                {profileTiles.map((t) => (
                   <a
-                    key={id}
-                    href={url}
+                    key={t.k}
+                    href={t.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 transition hover:border-orange-400/40"
+                    className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 transition hover:border-orange-400/40"
                   >
-                    <img src={`/platforms/${id}.svg`} alt="" width="18" height="18" className="shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">{name}</div>
-                      <div className="break-all text-sm text-zinc-200">@{handle}</div>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="shrink-0">{t.icon}</span>
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+                          {t.k}
+                        </div>
+                        <div className="truncate text-sm text-zinc-200">{t.v}</div>
+                      </div>
                     </div>
-                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-orange-300" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-600 transition group-hover:text-orange-400" />
                   </a>
                 ))}
               </div>

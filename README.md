@@ -1,43 +1,53 @@
-# Harshit Pareta · Portfolio
+# Harshit Pareta — AI Engineer Portfolio
 
-AI Engineer at NexusBuild AI · IIIT Una. A React + TypeScript portfolio with an interactive terminal, project demos and a live coding activity board.
+Interactive AI Engineer portfolio built with **React 19 + Vite 6 + Tailwind CSS v4 + Framer Motion + Three.js**, featuring real-time live question counts across **LeetCode, GeeksforGeeks, CodeChef & Codeforces**.
 
-## Deploy on Render
+## ✨ Highlights
 
-**[Deploy this repository on Render →](https://render.com/deploy?repo=https://github.com/Harshit-24510/portfolio)**
+- 🔴 **Always-Live Total Questions Solved** — `/api/stats` (`lib/fetchStats.mjs`) pulls live solved counts & ratings from **LeetCode**, **GeeksforGeeks**, **CodeChef**, **Codeforces**, and **GitHub** (auto-refreshes every 5 min + manual **Refresh live count** button).
+- 🔗 **All Coding Profiles Front & Center** — Direct links + live counts in the Hero, Live DSA Scoreboard, Terminal, Command Palette (`Ctrl/Cmd + K`), Contact, and Footer.
+- 🚀 **Live AI Project Previews** — In-app modal previews + live demo & GitHub links.
+- 🧠 **Interactive Bash Terminal** — Try `stats`, `profiles`, `whoami`, `projects`, `sudo hire`.
+- 🌌 **Three.js Interactive Hero** — Pointer-reactive particle wave + wireframe icosahedron core.
 
-Use a **Node web service**, not a static site: the same server serves the built portfolio and `/api/stats`.
+---
 
-1. Sign in to [Render](https://dashboard.render.com/) with GitHub. Select **New → Blueprint**.
-2. Connect **[Harshit-24510/portfolio](https://github.com/Harshit-24510/portfolio)** on `main`. Grant access to this repository if prompted.
-3. Review `render.yaml`, then deploy. Open the **onrender.com URL shown in your service dashboard** when the build finishes. No API keys or database are needed.
+## 🌍 Where to Deploy (Free & Keeps Live Question Counts Working!)
 
-Prefer manual setup? Choose **New → Web Service**, runtime **Node**, branch `main`, build command `npm ci --include=dev && npm run build`, start command `npm start`, health check `/api/health`, environment `HOST=0.0.0.0` and `NODE_VERSION=22`. Render supplies `PORT`. A free service can sleep when idle; the first visit may take longer.
+This repo is pre-configured for **Vercel** (`vercel.json` + `api/stats.js`) and **Render** (`render.yaml`) so `/api/stats` works automatically in production:
 
-## Deploy on Vercel
+### Option 1: Vercel (Recommended — Free, Fastest, Auto-deploys on `git push`)
+1. Go to [vercel.com/new](https://vercel.com/new) and sign in with GitHub.
+2. Import your **`Harshit-24510/portfolio`** repository.
+3. Click **Deploy** (zero settings needed — `vercel.json` builds `dist/` and deploys `api/stats.js` as a serverless function so your live LeetCode + GFG + CodeChef + Codeforces total updates automatically!).
+4. Every time you edit a file and `git push`, Vercel redeploys automatically in ~30 seconds.
 
-Import [Harshit-24510/portfolio](https://github.com/Harshit-24510/portfolio) in [Vercel](https://vercel.com/new) and click **Deploy**. The included `vercel.json` builds the Vite site and `api/stats.js` serves live stats. No API keys are needed. Render is still an option if you prefer a Node web service.
+### Option 2: Render (Free Node Web Service)
+1. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Web Service** (or **Blueprint** — `render.yaml` is already included).
+2. Connect **`Harshit-24510/portfolio`**.
+3. Build Command: `npm install && npm run build` · Start Command: `HOST=0.0.0.0 npm start`.
 
-## Run locally
+---
 
-Use Node.js 22+.
+## 🛠️ Where to Edit / Customize Your Portfolio
 
-```sh
-npm ci
-npm run dev
+| What you want to change | File to edit |
+|---|---|
+| **Bio, email, phone, profile URLs, projects, experience, skills, leadership** | `src/data/profile.ts` |
+| **Coding usernames for live solved counter** (`leetcode`, `gfg`, `codechef`, `codeforces`, `github`) | `lib/fetchStats.mjs` (`HANDLES` at top) & `src/data/profile.ts` |
+| **Profile photo** | Replace `public/harshit.jpg` |
+| **Resume PDF** | Replace `public/Harshit_Pareta_Resume.pdf` (and `resumeDrive` / `resumeEmbed` in `src/data/profile.ts`) |
+| **Colors / theme / animations** | `src/index.css` |
+
+---
+
+## 💻 Run Locally
+
+```bash
+npm install
+npm run dev       # Local dev server with live /api/stats middleware
+
+# Production build & server:
+npm run build     # Builds to dist/
+npm start         # Serves dist/ + /api/stats via server.mjs
 ```
-
-Open the address printed by Vite. Development serves the stats API too; you do not need a second terminal. For the production version, run `npm run build` followed by `npm start`.
-
-## Coding profiles
-
-- [LeetCode · Harshit_pareta_45_2004](https://leetcode.com/u/Harshit_pareta_45_2004/)
-- [GeeksforGeeks · user_80r108gmmq2](https://www.geeksforgeeks.org/profile/user_80r108gmmq2)
-- [CodeChef · kingsman_63](https://www.codechef.com/users/kingsman_63)
-- [Codeforces · harshp017](https://codeforces.com/profile/harshp017)
-
-The board adds the solved counts reported on those four platforms. Repeated accepted submissions to the same Codeforces problem count once. This is a sum of per-platform counts, not a cross-platform deduplication of identical questions. Ratings, GitHub repos and submissions are **not** included in the sum.
-
-The board refreshes automatically about every five minutes while visible. Use **Refresh counts** to check sooner (results checked in the last minute are reused). If a source is slow, rate-limited or has changed its page, a last verified count is marked **cached**; a never-verified source displays **unavailable**, not zero. A `+` on a subtotal means fewer than four profiles are represented. The direct profile links always work independently of the stats service.
-
-To update portfolio content, edit `src/data/profile.ts`. For the live data sources, see `server/stats.mjs`. Commit changes to `main` to redeploy with Render auto-deploy enabled.

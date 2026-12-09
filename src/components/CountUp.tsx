@@ -4,7 +4,7 @@ import { motion, useInView } from 'framer-motion'
 export function CountUp({
   to,
   suffix = '',
-  duration = 1600,
+  duration = 1400,
 }: {
   to: number
   suffix?: string
@@ -13,16 +13,23 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '-40px' })
   const [value, setValue] = useState(0)
+  const prevRef = useRef(0)
 
   useEffect(() => {
     if (!inView) return
     let raf = 0
+    const from = prevRef.current
     const start = performance.now()
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / duration)
       const eased = 1 - Math.pow(1 - p, 3)
-      setValue(Math.round(eased * to))
-      if (p < 1) raf = requestAnimationFrame(tick)
+      const cur = Math.round(from + eased * (to - from))
+      setValue(cur)
+      if (p < 1) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        prevRef.current = to
+      }
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)

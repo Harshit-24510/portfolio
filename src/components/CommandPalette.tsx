@@ -2,10 +2,21 @@ import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Search, X } from 'lucide-react'
 import { PERSON, PROJECTS } from '../data/profile'
+import type { LiveStats } from '../lib/useStats'
 
 type Action = { id: string; label: string; hint: string; run: () => void }
 
-export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CommandPalette({
+  open,
+  onClose,
+  stats,
+  totalSolved,
+}: {
+  open: boolean
+  onClose: () => void
+  stats: LiveStats
+  totalSolved: number
+}) {
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
 
@@ -25,22 +36,35 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       run: () => window.open(url, '_blank', 'noopener'),
     })
 
+    const lc = stats.leetcode?.totalSolved ?? 601
+    const gfg = stats.gfg?.totalSolved ?? 35
+    const cc = stats.codechef?.totalSolved ?? 64
+    const cf = stats.codeforces?.totalSolved ?? 39
+
     return [
+      nav('#coding', `Live DSA Scoreboard — ${totalSolved} total questions solved`),
+      ext('leetcode', `LeetCode — @${PERSON.handles.leetcode} (${lc} solved)`, PERSON.leetcode),
+      ext('gfg', `GeeksforGeeks — @${PERSON.handles.gfg} (${gfg} solved)`, PERSON.gfg),
+      ext(
+        'codechef',
+        `CodeChef — @${PERSON.handles.codechef} (${stats.codechef?.stars ?? 3}★ · ${cc} solved)`,
+        PERSON.codechef,
+      ),
+      ext(
+        'codeforces',
+        `Codeforces — @${PERSON.handles.codeforces} (${cf} solved)`,
+        PERSON.codeforces,
+      ),
+      ext('github', `GitHub — @${PERSON.handles.github}`, PERSON.github),
+      ext('linkedin', `LinkedIn — ${PERSON.handles.linkedin}`, PERSON.linkedin),
+      ...PROJECTS.map((p) => ext(`demo-${p.id}`, `Live demo — ${p.title}`, p.demo as string)),
+      ...PROJECTS.map((p) => ext(`code-${p.id}`, `Source code — ${p.title}`, p.github)),
       nav('#about', 'Go to About'),
       nav('#experience', 'Go to Experience'),
       nav('#projects', 'Go to Projects'),
       nav('#skills', 'Go to Skills'),
-      nav('#coding', 'Go to Coding profiles'),
       nav('#terminal', 'Go to Terminal'),
       nav('#contact', 'Go to Contact'),
-      ...PROJECTS.map((p) => ext(`demo-${p.id}`, `Live demo — ${p.title}`, p.demo as string)),
-      ...PROJECTS.map((p) => ext(`code-${p.id}`, `Source code — ${p.title}`, p.github)),
-      ext('codechef', 'CodeChef — kingsman_63 (3★)', PERSON.codechef),
-      ext('leetcode', 'LeetCode profile', PERSON.leetcode),
-      ext('codeforces', 'Codeforces profile', PERSON.codeforces),
-      ext('gfg', 'GeeksforGeeks profile', PERSON.gfg),
-      ext('github', 'GitHub — Harshit-24510', PERSON.github),
-      ext('linkedin', 'LinkedIn — harshit-pareta', PERSON.linkedin),
       ext('resume', 'Open resume (PDF)', PERSON.resume),
       {
         id: 'copy-email',
@@ -57,7 +81,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         },
       },
     ]
-  }, [])
+  }, [stats, totalSolved])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -115,7 +139,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sections, demos, profiles…"
+                placeholder="Search LeetCode, GFG, CodeChef, Codeforces, demos…"
                 className="w-full bg-transparent text-sm text-white outline-none placeholder:text-zinc-500"
               />
               <button

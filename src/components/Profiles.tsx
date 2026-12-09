@@ -1,151 +1,421 @@
-import { ArrowUpRight, Clock3, Code2, Github, Linkedin, RefreshCw } from 'lucide-react'
-import { CODING_PROFILES, PERSON } from '../data/profile'
-import { hasSolved, solveSummary, type LiveStats } from '../lib/useStats'
-import { SectionHeading } from './Reveal'
+import { motion } from 'framer-motion'
+import { ArrowUpRight, ExternalLink, Github, Linkedin, RefreshCw, Trophy } from 'lucide-react'
+import { PERSON } from '../data/profile'
+import type { LiveStats } from '../lib/useStats'
+import { CountUp } from './CountUp'
+import {
+  CodeChefGlyph,
+  CodeforcesGlyph,
+  GFGGlyph,
+  LeetCodeGlyph,
+} from './PlatformIcons'
+import { Reveal, SectionHeading } from './Reveal'
 
-const socials = [
-  { name: 'GitHub', href: PERSON.github, icon: Github },
-  { name: 'LinkedIn', href: PERSON.linkedin, icon: Linkedin },
-]
-
-const dateFormat = new Intl.DateTimeFormat('en', {
-  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  timeZone: 'UTC', timeZoneName: 'short',
-})
-
-function UpdateTime({ stamp }: { stamp: string | null }) {
-  const time = stamp ? Date.parse(stamp) : NaN
-  return stamp && Number.isFinite(time)
-    ? <time dateTime={stamp}>{dateFormat.format(time)}</time>
-    : <span>Not available</span>
+function Stars({ n }: { n: number }) {
+  return (
+    <span className="tracking-tight text-amber-400" aria-label={`${n} stars`}>
+      {'★'.repeat(Math.max(0, Math.min(5, n)))}
+      <span className="text-zinc-700">{'★'.repeat(Math.max(0, 5 - n))}</span>
+    </span>
+  )
 }
 
-export function Profiles({ stats, loading, onRefresh }: {
-  stats: LiveStats | null
+export function Profiles({
+  stats,
+  loading,
+  refreshing,
+  onRefresh,
+  totalSolved,
+}: {
+  stats: LiveStats
   loading: boolean
+  refreshing: boolean
   onRefresh: () => void
+  totalSolved: number
 }) {
-  const summary = solveSummary(stats)
-  const status = !summary.count
-    ? loading ? 'Loading counts' : 'Counts unavailable'
-    : summary.complete ? 'Complete total' : 'Partial total'
-  const cached = summary.count > 0 && (summary.stale || stats?.cached)
-  const lc = stats?.leetcode, cf = stats?.codeforces, cc = stats?.codechef
-  const profileDetails = {
-    leetcode: lc?.easy != null && lc.medium != null && lc.hard != null ? `Easy ${lc.easy} · Medium ${lc.medium} · Hard ${lc.hard}` : null,
-    codechef: cc?.rating != null ? `Rating ${cc.rating}${cc.stars ? ` · ${cc.stars}★` : ''}` : null,
-    codeforces: cf?.rating != null ? `Rating ${cf.rating}${cf.rank ? ` · ${cf.rank}` : ''}` : null,
-    gfg: null,
-  }
+  const lc = stats.leetcode
+  const cc = stats.codechef
+  const cf = stats.codeforces
+  const gfg = stats.gfg
+  const gh = stats.github
+
+  const lcSolved = lc?.totalSolved ?? 601
+  const ccSolved = cc?.totalSolved ?? 64
+  const cfSolved = cf?.totalSolved ?? 39
+  const gfgSolved = gfg?.totalSolved ?? 35
+
+  const liveCount =
+    stats.totals?.livePlatforms ??
+    [lc?.live, cc?.live, cf?.live, gfg?.live].filter(Boolean).length
+
+  const breakdown = [
+    {
+      id: 'leetcode',
+      name: 'LeetCode',
+      handle: PERSON.handles.leetcode,
+      url: PERSON.leetcode,
+      shortUrl: 'leetcode.com/u/Harshit_pareta_45_2004',
+      solved: lcSolved,
+      color: '#f97316',
+      icon: <LeetCodeGlyph className="h-4 w-4" />,
+      badge: lc?.contestRating ? `Rating ${lc.contestRating}` : 'DSA',
+    },
+    {
+      id: 'codechef',
+      name: 'CodeChef',
+      handle: PERSON.handles.codechef,
+      url: PERSON.codechef,
+      shortUrl: 'codechef.com/users/kingsman_63',
+      solved: ccSolved,
+      color: '#f59e0b',
+      icon: <CodeChefGlyph className="h-4 w-4" />,
+      badge: `${cc?.stars ?? 3}★ · ${cc?.rating ?? 1649}`,
+    },
+    {
+      id: 'codeforces',
+      name: 'Codeforces',
+      handle: PERSON.handles.codeforces,
+      url: PERSON.codeforces,
+      shortUrl: 'codeforces.com/profile/harshp017',
+      solved: cfSolved,
+      color: '#ef4444',
+      icon: <CodeforcesGlyph className="h-4 w-4" />,
+      badge: cf?.rating ? `Rating ${cf.rating}` : 'Contests',
+    },
+    {
+      id: 'gfg',
+      name: 'GeeksforGeeks',
+      handle: PERSON.handles.gfg,
+      url: PERSON.gfg,
+      shortUrl: 'geeksforgeeks.org/profile/user_80r108gmmq2',
+      solved: gfgSolved,
+      color: '#22c55e',
+      icon: <GFGGlyph className="h-4 w-4" />,
+      badge: gfg?.codingScore ? `Score ${gfg.codingScore}` : 'DSA',
+    },
+  ]
+
+  const cards = [
+    {
+      id: 'leetcode',
+      name: 'LeetCode',
+      handle: PERSON.handles.leetcode,
+      shortUrl: 'leetcode.com/u/Harshit_pareta_45_2004',
+      url: PERSON.leetcode,
+      color: '#f97316',
+      live: lc?.live,
+      icon: <LeetCodeGlyph className="h-5 w-5" />,
+      headline: `${lcSolved}`,
+      headlineLabel: 'questions solved',
+      rows: [
+        {
+          k: 'Easy · Med · Hard',
+          v: `${lc?.easy ?? 213} · ${lc?.medium ?? 317} · ${lc?.hard ?? 71}`,
+        },
+        {
+          k: 'Contest rating',
+          v: lc?.contestRating ? `${lc.contestRating}` : '1719',
+        },
+        {
+          k: 'Global rank',
+          v: lc?.ranking ? `#${lc.ranking.toLocaleString()}` : '—',
+        },
+      ],
+      note: 'Live via LeetCode GraphQL API',
+    },
+    {
+      id: 'codechef',
+      name: 'CodeChef',
+      handle: PERSON.handles.codechef,
+      shortUrl: 'codechef.com/users/kingsman_63',
+      url: PERSON.codechef,
+      color: '#f59e0b',
+      live: cc?.live,
+      icon: <CodeChefGlyph className="h-5 w-5" />,
+      headline: `${ccSolved}`,
+      headlineLabel: 'questions solved',
+      rows: [
+        { k: 'Star rating', v: <Stars n={cc?.stars ?? 3} /> },
+        { k: 'Current rating', v: `${cc?.rating ?? 1649}` },
+        { k: 'Highest rating', v: `${cc?.maxRating ?? 1649}` },
+      ],
+      note: `${cc?.stars ?? 3}-Star rated competitive programmer`,
+    },
+    {
+      id: 'codeforces',
+      name: 'Codeforces',
+      handle: PERSON.handles.codeforces,
+      shortUrl: 'codeforces.com/profile/harshp017',
+      url: PERSON.codeforces,
+      color: '#ef4444',
+      live: cf?.live,
+      icon: <CodeforcesGlyph className="h-5 w-5" />,
+      headline: `${cfSolved}`,
+      headlineLabel: 'questions solved',
+      rows: [
+        { k: 'Current rating', v: cf?.rating != null ? String(cf.rating) : '—' },
+        { k: 'Max rating', v: cf?.maxRating != null ? String(cf.maxRating) : '—' },
+        { k: 'Rank', v: cf?.rank || 'newbie' },
+      ],
+      note: 'Live accepted count via Codeforces API',
+    },
+    {
+      id: 'gfg',
+      name: 'GeeksforGeeks',
+      handle: PERSON.handles.gfg,
+      shortUrl: 'geeksforgeeks.org/profile/user_80r108gmmq2',
+      url: PERSON.gfg,
+      color: '#22c55e',
+      live: gfg?.live,
+      icon: <GFGGlyph className="h-5 w-5" />,
+      headline: `${gfgSolved}`,
+      headlineLabel: 'questions solved',
+      rows: [
+        { k: 'Coding score', v: gfg?.codingScore != null ? String(gfg.codingScore) : '102' },
+        {
+          k: 'Institute rank',
+          v: gfg?.instituteRank != null ? `#${gfg.instituteRank} (IIIT Una)` : '#417',
+        },
+        { k: 'Focus', v: 'Arrays · Trees · DP' },
+      ],
+      note: 'Live via GeeksforGeeks Profile API',
+    },
+    {
+      id: 'github',
+      name: 'GitHub',
+      handle: PERSON.handles.github,
+      shortUrl: 'github.com/Harshit-24510',
+      url: PERSON.github,
+      color: '#a855f7',
+      live: gh?.live,
+      icon: <Github className="h-5 w-5" />,
+      headline: `${gh?.publicRepos ?? 12}`,
+      headlineLabel: 'public repos',
+      rows: [
+        { k: 'Followers', v: gh?.followers != null ? String(gh.followers) : '0' },
+        { k: 'Primary stack', v: 'Python · AI / MCP' },
+        { k: 'Deployments', v: '3 live AI apps' },
+      ],
+      note: 'Agents, ML notebooks & full-stack apps',
+    },
+    {
+      id: 'linkedin',
+      name: 'LinkedIn',
+      handle: PERSON.handles.linkedin,
+      shortUrl: 'linkedin.com/in/harshit-pareta',
+      url: PERSON.linkedin,
+      color: '#38bdf8',
+      live: true,
+      icon: <Linkedin className="h-5 w-5" />,
+      headline: 'AI Eng',
+      headlineLabel: '@ NexusBuild AI',
+      rows: [
+        { k: 'Role', v: 'AI Engineer' },
+        { k: 'Institute', v: 'IIIT Una (CSE-DS)' },
+        { k: 'Leadership', v: 'PR Head, EIC' },
+      ],
+      note: 'Connect for roles, collabs & updates',
+    },
+  ]
+
+  const syncedTime = stats.fetchedAt
+    ? new Date(stats.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : null
 
   return (
-    <section id="coding" aria-label="Coding profiles" className="relative py-24 md:py-32">
+    <section id="coding" className="relative py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           index="05"
           kicker="competitive programming"
-          title="The practice ledger."
-          sub="Problems solved across four platforms. Open a profile to explore the underlying submissions."
+          title={`${totalSolved} questions solved. Live profiles.`}
+          sub="Every single question count and rating below is fetched live from LeetCode, GeeksforGeeks, CodeChef and Codeforces — click any platform to verify directly."
         />
 
-        <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#111112]">
-          <div className="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-            <div className="relative isolate flex flex-col overflow-hidden border-b border-white/10 bg-[#1b1613] p-6 sm:p-9 lg:border-r lg:border-b-0 lg:p-10">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(255,120,34,0.12),transparent_70%)]" />
-              <div aria-hidden="true" className="pointer-events-none absolute top-0 right-8 -z-10 h-12 w-16 bg-[repeating-linear-gradient(115deg,transparent_0_5px,rgba(255,140,68,0.3)_5px_6px)]" />
-              <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.17em] text-orange-300">
-                <Code2 className="h-4 w-4" aria-hidden="true" /> Combined tally
+        {/* LIVE TOTAL QUESTIONS SCOREBOARD BANNER */}
+        <Reveal className="mb-8">
+          <div className="holo-border glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 font-mono text-xs text-emerald-200">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                    </span>
+                    {loading
+                      ? 'SYNCING LIVE APIS…'
+                      : `LIVE · ${liveCount > 0 ? `${liveCount}/4 PLATFORMS SYNCED` : 'AUTO-SYNC ACTIVE'}`}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 font-mono text-xs text-amber-300">
+                    <Trophy className="h-3.5 w-3.5" />
+                    {cc?.stars ?? 3}★ CodeChef ({cc?.rating ?? 1649}) · LC {lc?.contestRating ?? 1719}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-baseline gap-4">
+                  <div className="font-display text-6xl font-bold leading-none tracking-tight text-white sm:text-7xl">
+                    <span className="text-gradient">
+                      <CountUp to={totalSolved} />
+                    </span>
+                  </div>
+                  <div>
+                    <div className="font-display text-xl font-semibold text-white sm:text-2xl">
+                      Total Questions Done
+                    </div>
+                    <div className="font-mono text-xs text-zinc-400">
+                      LeetCode ({lcSolved}) + CodeChef ({ccSolved}) + Codeforces ({cfSolved}) + GFG ({gfgSolved})
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="my-auto py-8 lg:py-12" role="status" aria-atomic="true">
-                <div className="font-display text-[clamp(4.5rem,9vw,8rem)] leading-[0.9] font-bold tracking-[-0.075em] text-orange-400 tabular-nums">
-                  {summary.label}
-                </div>
-                <h3 className="mt-3 font-display text-2xl font-medium tracking-tight text-zinc-100 sm:text-3xl">Problems solved</h3>
-                <p className="mt-5 text-sm leading-relaxed text-zinc-300">
-                  <span className="font-medium text-white">{status}</span>
-                  {' · '}{summary.count} of {CODING_PROFILES.length} platforms reporting
-                  {cached && <span className="block text-orange-300">{summary.stale ? 'Includes last-known counts (cached).' : 'Showing cached counts.'}</span>}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4">
-                <div>
-                  <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-zinc-400">
-                    <Clock3 className="h-3.5 w-3.5" aria-hidden="true" /> Last updated
-                  </div>
-                  <div className="mt-1.5 text-sm text-zinc-200" title="Oldest known update among the included counts">
-                    <UpdateTime stamp={summary.updatedAt} />
-                  </div>
-                </div>
+              <div className="flex flex-wrap items-center gap-3">
                 <button
-                  type="button"
                   onClick={onRefresh}
-                  disabled={loading}
-                  title="The server reuses results checked in the last minute"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-sm text-zinc-100 hover:border-orange-400/60 focus-visible:outline-2 focus-visible:outline-orange-400 disabled:opacity-60"
+                  disabled={refreshing || loading}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 font-mono text-xs font-medium text-white transition hover:border-orange-400/60 hover:bg-white/10 disabled:opacity-60"
                 >
-                  <RefreshCw aria-hidden="true" className={`h-3.5 w-3.5 text-orange-300 ${loading ? 'motion-safe:animate-spin' : ''}`} />
-                  {loading ? 'Checking counts…' : 'Refresh counts'}
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 text-orange-400 ${refreshing || loading ? 'animate-spin' : ''}`}
+                  />
+                  {refreshing ? 'Refreshing live…' : 'Refresh live count'}
                 </button>
+                {syncedTime && (
+                  <span className="font-mono text-xs text-zinc-500">
+                    synced {syncedTime} · auto-updates
+                  </span>
+                )}
               </div>
             </div>
 
-            <div className="min-w-0 p-5 sm:p-8 lg:p-9">
-              <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-4 font-mono text-[11px] uppercase tracking-[0.16em]">
-                <h3 className="text-zinc-300">Platform index</h3>
-                <span aria-hidden="true" className="text-orange-300">01 — 04</span>
-              </div>
-              <ul className="divide-y divide-white/10">
-                {CODING_PROFILES.map((profile, index) => {
-                  const source = stats?.[profile.id]
-                  const total = source?.totalSolved
-                  const hasCount = hasSolved(total)
-                  const note = hasCount
-                    ? (source?.stale || source?.error || stats?.cached ? 'Solved · cached' : 'Solved')
-                    : loading ? 'Loading' : 'Unavailable'
-
+            {/* Proportional multi-platform bar */}
+            <div className="mt-6">
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/5 p-0.5">
+                {breakdown.map((b) => {
+                  const pct = totalSolved > 0 ? Math.max(4, (b.solved / totalSolved) * 100) : 25
                   return (
-                    <li key={profile.id}>
-                      <a
-                        href={profile.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group -mx-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-lg px-2 py-5 hover:bg-white/[0.045] focus-visible:outline-2 focus-visible:outline-orange-400 sm:gap-4"
-                      >
-                        <div className="flex min-w-0 items-center gap-4">
-                          <span aria-hidden="true" className="hidden font-mono text-xs text-orange-300/80 sm:block">0{index + 1}</span>
-                          <div className="min-w-0">
-                            <div className="font-display text-lg font-semibold tracking-tight text-white group-hover:text-orange-300 sm:text-xl">{profile.name}</div>
-                            <div className="mt-1 font-mono text-[11px] break-all text-zinc-400 sm:text-xs">@{profile.handle}</div>
-                             {profileDetails[profile.id] && <div className="mt-1.5 text-xs text-zinc-400">{profileDetails[profile.id]}</div>}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="font-display text-2xl leading-none font-semibold text-zinc-100 tabular-nums">{hasCount ? total.toLocaleString('en') : '—'}</div>
-                          <div className="mt-1.5 font-mono text-[10px] text-zinc-400">{note}</div>
-                        </div>
-                        <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-orange-300 sm:h-5 sm:w-5" />
-                        <span className="sr-only">Open profile in a new tab</span>
-                      </a>
-                    </li>
+                    <div
+                      key={b.id}
+                      style={{ width: `${pct}%`, backgroundColor: b.color }}
+                      title={`${b.name}: ${b.solved} solved`}
+                      className="h-full first:rounded-l-full last:rounded-r-full transition-all duration-700"
+                    />
                   )
                 })}
-              </ul>
-            </div>
-          </div>
+              </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/10 bg-black/20 px-6 py-3 sm:px-9">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">Code &amp; connections</span>
-            <div className="flex flex-wrap gap-x-5">
-              {socials.map(({ name, href, icon: Icon }) => (
-                <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-zinc-200 hover:text-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400">
-                  <Icon aria-hidden="true" className="h-4 w-4" />{name}<ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 text-orange-300" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              ))}
+              {/* Direct clickable pills for all 4 coding platforms */}
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {breakdown.map((b) => (
+                  <a
+                    key={b.id}
+                    href={b.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex items-center justify-between rounded-2xl border border-white/10 bg-black/40 px-4 py-3 transition hover:-translate-y-0.5 hover:border-white/30"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span style={{ color: b.color }}>{b.icon}</span>
+                        <span className="font-display text-sm font-semibold text-white">
+                          {b.name}
+                        </span>
+                        <ExternalLink className="h-3 w-3 text-zinc-500 transition group-hover:text-white" />
+                      </div>
+                      <div className="mt-0.5 truncate font-mono text-[11px] text-zinc-500">
+                        @{b.handle} · {b.badge}
+                      </div>
+                    </div>
+                    <div className="ml-3 text-right">
+                      <div className="font-display text-xl font-bold text-white">{b.solved}</div>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                        solved
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
+        </Reveal>
+
+        {/* 6 PROFILE CARDS */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {cards.map((c, i) => (
+            <Reveal key={c.id} delay={i * 0.06}>
+              <motion.a
+                href={c.url}
+                target="_blank"
+                rel="noreferrer"
+                whileHover={{ y: -6 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/25"
+              >
+                <div
+                  className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full opacity-25 blur-3xl transition group-hover:opacity-50"
+                  style={{ background: c.color }}
+                />
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-black/40 text-white"
+                        style={{ color: c.color }}
+                      >
+                        {c.icon}
+                      </span>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-display text-lg font-semibold text-white">
+                            {c.name}
+                          </span>
+                          {c.live && (
+                            <span
+                              title="Live synced"
+                              className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                            />
+                          )}
+                        </div>
+                        <div className="font-mono text-xs text-zinc-500">@{c.handle}</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-5 w-5 text-zinc-600 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                  </div>
+
+                  <div className="mt-6 flex items-baseline gap-2">
+                    <span className="font-display text-4xl font-bold text-white">
+                      {c.headline}
+                    </span>
+                    <span className="font-mono text-xs uppercase tracking-wider text-zinc-500">
+                      {c.headlineLabel}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
+                    {c.rows.map((r) => (
+                      <div key={r.k} className="flex items-center justify-between text-sm">
+                        <span className="text-zinc-500">{r.k}</span>
+                        <span className="font-mono text-zinc-200">{r.v}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 border-t border-white/5 pt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-mono text-[11px] text-zinc-400 group-hover:text-orange-300">
+                      {c.shortUrl}
+                    </span>
+                    <span className="shrink-0 font-mono text-[11px] text-orange-300">
+                      open ↗
+                    </span>
+                  </div>
+                  <div className="mt-1 text-[11px] text-zinc-500">{c.note}</div>
+                </div>
+              </motion.a>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

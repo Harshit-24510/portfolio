@@ -3,12 +3,12 @@ import { readFile, stat } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getStats } from './server/stats.mjs'
+import { getStats } from './lib/fetchStats.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(__dirname, 'dist')
 const HOST = process.env.HOST || '127.0.0.1'
-const PORT = Number(process.env.PORT || process.env.PASEO_PORT || 26426)
+const PORT = Number(process.env.PORT || process.env.PASEO_PORT || 26441)
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -27,8 +27,6 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
 }
-
-/* ------------------------------- static server ----------------------------- */
 
 async function sendFile(res, filePath) {
   const info = await stat(filePath)
@@ -53,10 +51,12 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/stats') {
-      const data = await getStats({ refresh: url.searchParams.get('refresh') === '1' })
+      const force = url.searchParams.get('refresh') === '1'
+      const data = await getStats({ force })
       res.writeHead(200, {
-        'content-type': 'application/json',
-        'cache-control': 'no-store',
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': force ? 'no-store' : 'public, max-age=60, stale-while-revalidate=240',
+        'access-control-allow-origin': '*',
       })
       return res.end(JSON.stringify(data))
     }
@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
       return res.end('Build not found. Run `npm run build` first.')
     }
 
-    let filePath = path.normalize(path.join(DIST, pathname))
+    const filePath = path.normalize(path.join(DIST, pathname))
     if (!filePath.startsWith(DIST)) {
       res.writeHead(403)
       return res.end('Forbidden')
