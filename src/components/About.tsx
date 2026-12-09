@@ -1,11 +1,25 @@
 import { motion } from 'framer-motion'
 import { Award, Cpu, GraduationCap, Layers, MapPin, Sparkles, Zap } from 'lucide-react'
-import { ACHIEVEMENTS, PERSON, STATS } from '../data/profile'
-import { CountUp } from './CountUp'
+import { ACHIEVEMENTS, CODING_PROFILES, PERSON, PROJECTS } from '../data/profile'
+import { solveSummary, type LiveStats } from '../lib/useStats'
 import { Reveal, SectionHeading } from './Reveal'
 import { TiltCard } from './TiltCard'
 
-export function About() {
+export function About({ stats }: { stats: LiveStats | null }) {
+  const solved = solveSummary(stats)
+  const figures = [
+    {
+      label: 'Problems solved',
+      value: solved.label,
+      hint: solved.count
+        ? `${solved.count} of ${CODING_PROFILES.length} platforms reporting${solved.stale || stats?.cached ? ' · Cached' : ''}`
+        : 'No platform counts available',
+    },
+    { label: 'CodeChef rating', value: stats?.codechef?.rating ?? '—', hint: '@kingsman_63' },
+    { label: 'Featured projects', value: PROJECTS.length, hint: 'Agent, assistant & recommender' },
+    { label: 'Public repos', value: stats?.github?.publicRepos ?? '—', hint: 'GitHub · @Harshit-24510' },
+  ]
+
   return (
     <section id="about" className="relative py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -71,13 +85,11 @@ export function About() {
 
           {/* stats */}
           <div className="grid gap-5 sm:grid-cols-2 lg:col-span-5">
-            {STATS.map((s, i) => (
+            {figures.map((s, i) => (
               <Reveal key={s.label} delay={i * 0.07}>
                 <TiltCard className="glass h-full rounded-3xl p-6" intensity={8}>
                   <div className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                    <span className="text-gradient">
-                      <CountUp to={s.value} suffix={s.suffix} />
-                    </span>
+                    <span className="text-gradient">{s.value}</span>
                   </div>
                   <div className="mt-2 text-sm font-medium text-zinc-200">{s.label}</div>
                   <div className="mt-1 text-xs text-zinc-500">{s.hint}</div>

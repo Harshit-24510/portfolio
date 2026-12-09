@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Terminal as TerminalIcon } from 'lucide-react'
-import { PERSON, PROJECTS, SKILLS } from '../data/profile'
+import { CODING_PROFILES, PERSON, PROJECTS, SKILLS } from '../data/profile'
+import { solveSummary, type LiveStats } from '../lib/useStats'
 import { Reveal, SectionHeading } from './Reveal'
 
-type Line = { id: number; kind: 'cmd' | 'out' | 'link' | 'accent'; text: string }
+type Line = { id: number; kind: 'cmd' | 'out' | 'link' | 'accent'; text: string; href?: string }
 
 const HELP = [
   'whoami            — who is Harshit?',
@@ -20,7 +21,11 @@ const HELP = [
   'clear             — clear the screen',
 ]
 
-export function Terminal() {
+export function Terminal({ stats }: { stats: LiveStats | null }) {
+  const solved = solveSummary(stats)
+  const solvedLine = solved.count
+    ? `${solved.label} problems solved · ${solved.count}/${CODING_PROFILES.length} platforms reporting${solved.stale || stats?.cached ? ' · cached' : ''}`
+    : 'Solved counts are unavailable.'
   const [lines, setLines] = useState<Line[]>([
     { id: 1, kind: 'accent', text: 'harshit@portfolio:~$ welcome' },
     {
@@ -42,9 +47,9 @@ export function Terminal() {
     }
   }, [lines])
 
-  const push = (kind: Line['kind'], text: string) => {
-    idRef.current += 1
-    setLines((prev) => [...prev, { id: idRef.current, kind, text }])
+  const push = (kind: Line['kind'], text: string, href?: string) => {
+    const line = { id: ++idRef.current, kind, text, href }
+    setLines((prev) => [...prev, line])
   }
 
   const run = (raw: string) => {
@@ -64,7 +69,7 @@ export function Terminal() {
         push('accent', `${PERSON.name} — ${PERSON.role} @ ${PERSON.company}`)
         push('out', 'B.Tech CSE (Data Science), IIIT Una (2024 — present).')
         push('out', 'Builds LangGraph agents, MCP tool servers, RAG pipelines, FastAPI services.')
-        push('out', '3★ CodeChef · 550+ DSA problems solved.')
+        push('out', solvedLine)
         break
       case 'experience':
         push('accent', `${PERSON.role} — ${PERSON.company} (present)`)
@@ -75,8 +80,8 @@ export function Terminal() {
       case 'projects':
         PROJECTS.forEach((p) => {
           push('accent', `${p.emoji} ${p.title}`)
-          push('link', `   demo   → ${p.demo}`)
-          push('link', `   code   → ${p.github}`)
+          if (p.demo) push('link', `   demo   → ${p.demo}`, p.demo)
+          push('link', `   code   → ${p.github}`, p.github)
         })
         break
       case 'skills':
@@ -86,13 +91,11 @@ export function Terminal() {
         })
         break
       case 'profiles':
-        push('accent', 'competitive programming & socials')
-        push('link', `  codechef   → ${PERSON.codechef}`)
-        push('link', `  leetcode   → ${PERSON.leetcode}`)
-        push('link', `  codeforces → ${PERSON.codeforces}`)
-        push('link', `  gfg        → ${PERSON.gfg}`)
-        push('link', `  github     → ${PERSON.github}`)
-        push('link', `  linkedin   → ${PERSON.linkedin}`)
+        push('accent', 'Competitive programming & socials')
+        push('out', solvedLine)
+        CODING_PROFILES.forEach(({ name, url }) => push('link', `  ${name} → ${url}`, url))
+        push('link', `  GitHub → ${PERSON.github}`, PERSON.github)
+        push('link', `  LinkedIn → ${PERSON.linkedin}`, PERSON.linkedin)
         break
       case 'contact':
         push('accent', PERSON.email)
@@ -220,7 +223,17 @@ export function Terminal() {
                   }
                 >
                   {l.kind === 'cmd' && <span className="text-emerald-400">➜ ~ </span>}
-                  {l.text}
+                  {l.href ? (
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="rounded underline decoration-current/50 underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-orange-400"
+                    >
+                      {l.text}<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : l.text}
                 </motion.div>
               ))}
 

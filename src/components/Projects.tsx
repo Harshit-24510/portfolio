@@ -163,11 +163,11 @@ export function Projects({ stats }: { stats: LiveStats | null }) {
           ))}
         </div>
 
-        <div className="grid gap-6">
+        <div className="grid grid-cols-1 gap-6">
           {visible.map((p, i) => (
             <Reveal key={p.id} delay={i * 0.08}>
               <TiltCard className="glass group rounded-3xl p-6 sm:p-8" intensity={4}>
-                <div className="grid gap-8 lg:grid-cols-12">
+                <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-7">
                     <div className="flex items-center gap-3">
                       <span

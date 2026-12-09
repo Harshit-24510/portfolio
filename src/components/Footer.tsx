@@ -29,6 +29,8 @@ export function Footer() {
           <a href={PERSON.leetcode} target="_blank" rel="noreferrer" className="hover:text-white">
             leetcode
           </a>
+          <a href={PERSON.gfg} target="_blank" rel="noreferrer" className="hover:text-white">GFG</a>
+          <a href={PERSON.codeforces} target="_blank" rel="noreferrer" className="hover:text-white">Codeforces</a>
           <a href={`mailto:${PERSON.email}`} className="hover:text-white">
             email
           </a>

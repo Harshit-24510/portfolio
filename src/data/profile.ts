@@ -13,15 +13,13 @@ export type Project = {
   emoji: string
 }
 
-export type Profile = {
-  id: string
+export type CodingPlatform = 'leetcode' | 'codechef' | 'codeforces' | 'gfg'
+
+type CodingProfile = {
+  id: CodingPlatform
   name: string
   handle: string
   url: string
-  stat: string
-  sub: string
-  color: string
-  live?: boolean
 }
 
 export const PERSON = {
@@ -55,16 +53,9 @@ export const PERSON = {
 export const ROLES = [
   'AI Engineer @ NexusBuild AI',
   'LangGraph + MCP Agent Builder',
-  '3★ CodeChef · 550+ Problems',
+  'Competitive programming & algorithms',
   'FastAPI · Docker · AWS',
   'Machine Learning & NLP',
-]
-
-export const STATS = [
-  { label: 'Problems solved', value: 550, suffix: '+', hint: 'LeetCode · GFG · CodeChef · Codeforces' },
-  { label: 'CodeChef rating', value: 3, suffix: '★', hint: '3-Star competitive programmer' },
-  { label: 'Live AI apps', value: 3, suffix: '', hint: 'Deployed & publicly accessible' },
-  { label: 'Public repos', value: 11, suffix: '', hint: 'On GitHub @Harshit-24510' },
 ]
 
 export const PROJECTS: Project[] = [
@@ -196,65 +187,11 @@ export const SKILL_MARQUEE = [
   'SQL', 'Streamlit', 'REST APIs', 'Git', 'DSA', 'OOPS', 'DBMS',
 ]
 
-export const PROFILES: Profile[] = [
-  {
-    id: 'codechef',
-    name: 'CodeChef',
-    handle: 'kingsman_63',
-    url: 'https://www.codechef.com/users/kingsman_63',
-    stat: '3★',
-    sub: '3-Star rated competitive programmer',
-    color: '#f59e0b',
-    live: true,
-  },
-  {
-    id: 'leetcode',
-    name: 'LeetCode',
-    handle: 'Harshit_pareta_45_2004',
-    url: 'https://leetcode.com/u/Harshit_pareta_45_2004/',
-    stat: 'DSA',
-    sub: 'Problem solving & contests',
-    color: '#f97316',
-    live: true,
-  },
-  {
-    id: 'codeforces',
-    name: 'Codeforces',
-    handle: 'harshp017',
-    url: 'https://codeforces.com/profile/harshp017',
-    stat: 'CF',
-    sub: 'Rated contests & submissions',
-    color: '#ef4444',
-    live: true,
-  },
-  {
-    id: 'gfg',
-    name: 'GeeksforGeeks',
-    handle: 'user_80r108gmmq2',
-    url: 'https://www.geeksforgeeks.org/profile/user_80r108gmmq2',
-    stat: 'GFG',
-    sub: 'Data structures & algorithms practice',
-    color: '#22c55e',
-  },
-  {
-    id: 'github',
-    name: 'GitHub',
-    handle: 'Harshit-24510',
-    url: 'https://github.com/Harshit-24510',
-    stat: '11',
-    sub: 'Public repositories',
-    color: '#a855f7',
-    live: true,
-  },
-  {
-    id: 'linkedin',
-    name: 'LinkedIn',
-    handle: 'in/harshit-pareta',
-    url: 'https://www.linkedin.com/in/harshit-pareta/',
-    stat: 'in',
-    sub: 'Professional network & updates',
-    color: '#38bdf8',
-  },
+export const CODING_PROFILES: CodingProfile[] = [
+  { id: 'leetcode', name: 'LeetCode', handle: 'Harshit_pareta_45_2004', url: PERSON.leetcode },
+  { id: 'codechef', name: 'CodeChef', handle: 'kingsman_63', url: PERSON.codechef },
+  { id: 'codeforces', name: 'Codeforces', handle: 'harshp017', url: PERSON.codeforces },
+  { id: 'gfg', name: 'GeeksforGeeks', handle: 'user_80r108gmmq2', url: PERSON.gfg },
 ]
 
 export const EXPERIENCE = [
@@ -305,14 +242,14 @@ export const LEADERSHIP = [
 
 export const ACHIEVEMENTS = [
   {
-    title: '550+ problems solved',
-    detail: 'Across LeetCode, GeeksforGeeks, CodeChef and Codeforces — consistent daily practice.',
+    title: 'Data structures & algorithms',
+    detail: 'Public problem-solving profiles on LeetCode, GeeksforGeeks, CodeChef and Codeforces.',
     badge: 'DSA',
   },
   {
-    title: '3-Star on CodeChef',
-    detail: 'Rated competitive programmer with regular contest participation.',
-    badge: '★★★',
+    title: 'Competitive programming',
+    detail: 'Contest ratings and submissions are recorded on my coding profiles.',
+    badge: 'CP',
   },
   {
     title: '3 deployed AI products',
